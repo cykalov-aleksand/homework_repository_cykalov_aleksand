@@ -6,15 +6,19 @@ import org.example.grpc.FirstLastRequest;
 import org.example.grpc.NumberMessage;
 import org.example.grpc.NumberServiceGrpc;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class NumberServiceImpl extends NumberServiceGrpc.NumberServiceImplBase {
+
+    private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool();
 
     @Override
     public void getNumbers(FirstLastRequest request, StreamObserver<NumberMessage> responseObserver) {
         long first = request.getFirstValue();
         long last = request.getLastValue();
 
-        // Запускаем стрим в отдельном потоке, чтобы не блокировать gRPC-поток
-        new Thread(() -> {
+        EXECUTOR.execute(() -> {
             try {
                 for (long v = first + 1; v <= last; v++) {
                     responseObserver.onNext(
@@ -23,7 +27,7 @@ public class NumberServiceImpl extends NumberServiceGrpc.NumberServiceImplBase {
                                     .build()
                     );
                     if (v < last) {
-                        Thread.sleep(2000); // пауза только МЕЖДУ числами, не перед первым и не после последнего
+                        Thread.sleep(2000);
                     }
                 }
                 responseObserver.onCompleted();
@@ -31,7 +35,7 @@ public class NumberServiceImpl extends NumberServiceGrpc.NumberServiceImplBase {
                 Thread.currentThread().interrupt();
                 responseObserver.onError(e);
             }
-        }).start();
+        });
     }
 }
 
