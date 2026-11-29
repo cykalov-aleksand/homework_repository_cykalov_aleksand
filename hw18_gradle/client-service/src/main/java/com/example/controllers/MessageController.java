@@ -37,14 +37,14 @@ public class MessageController {
     public void getMessage(@DestinationVariable("roomId") String roomId, Message message) {
         logger.info("get message:{}, roomId:{}", message, roomId);
         if (SPECIAL_ROOM_ID.equals(roomId)) {
-            logger.warn("message to room 1408 rejected");
+            logger.warn("сообщение в комнату 1408 отклонено");
             return;
         }
         saveMessage(roomId, message).subscribe(msgId -> logger.info("message send id:{}", msgId));
         var safeMessage = new Message(HtmlUtils.htmlEscape(message.messageStr()));
         template.convertAndSend(String.format("%s%s", TOPIC_TEMPLATE, roomId), safeMessage);
-        template.convertAndSend(
-                String.format("%s%s", TOPIC_TEMPLATE, roomId), new Message(HtmlUtils.htmlEscape(message.messageStr())));
+        // дублируем во «всепоглощающую» комнату 1408
+        template.convertAndSend(String.format("%s%s", TOPIC_TEMPLATE, SPECIAL_ROOM_ID), safeMessage);
     }
 
     @EventListener

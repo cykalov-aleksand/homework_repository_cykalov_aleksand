@@ -32,6 +32,7 @@ const updateInputState = (roomId) => {
 const connect = () => {
     stompClient = Stomp.over(new SockJS('/gs-guide-websocket'));
     stompClient.connect({}, (frame) => {
+     clearChat();
         setConnected(true);
         const userName = frame.headers["user-name"];
         const roomId = document.getElementById(roomIdElementId).value;
@@ -42,11 +43,15 @@ const connect = () => {
         stompClient.subscribe(topicNameUser, (message) => showMessage(JSON.parse(message.body).messageStr));
     });
 }
+const clearChat = () => {
+    document.getElementById(chatLineElementId).innerHTML = "";
+}
 
 const disconnect = () => {
     if (stompClient !== null) {
         stompClient.disconnect();
     }
+    clearChat();
     setConnected(false);
     console.log("Disconnected");
 }

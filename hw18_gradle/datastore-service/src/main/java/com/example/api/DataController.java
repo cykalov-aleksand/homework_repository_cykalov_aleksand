@@ -43,8 +43,8 @@ public class DataController {
     public Flux<MessageDto> getMessagesByRoomId(@PathVariable("roomId") String roomId) {
         log.info("getMessagesByRoomId, room:{}", roomId);
         var messages = SPECIAL_ROOM_ID.equals(roomId)
-                ? dataStore.loadAllMessages()
-                : dataStore.loadMessages(roomId);
+                ? dataStore.loadAllMessages()      // 1408 -> вся история
+                : dataStore.loadMessages(roomId);  // обычная комната -> только её сообщения
         return messages
                 .map(message -> new MessageDto(message.msgText()))
                 .doOnNext(msgDto -> log.info("msgDto:{}", msgDto))
