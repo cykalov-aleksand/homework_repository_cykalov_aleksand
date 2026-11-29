@@ -1,6 +1,8 @@
 package com.example.config;
 
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import org.springframework.boot.reactor.netty.NettyReactiveWebServerFactory;
 import org.springframework.boot.web.server.reactive.ReactiveWebServerFactory;
 import org.springframework.context.annotation.Bean;
@@ -17,19 +19,19 @@ public class ApplConfig {
     private static final int THREAD_POOL_SIZE = 2;
 
     @Bean(destroyMethod = "close")
-    public NioEventLoopGroup eventLoopGroup() {
-        return new NioEventLoopGroup(THREAD_POOL_SIZE, new ThreadFactory() {
+    public EventLoopGroup eventLoopGroup() {
+        return new MultiThreadIoEventLoopGroup(THREAD_POOL_SIZE, new ThreadFactory() {
             private final AtomicLong threadIdGenerator = new AtomicLong(0);
 
             @Override
             public Thread newThread(@Nullable Runnable task) {
                 return new Thread(task, "server-thread-" + threadIdGenerator.incrementAndGet());
             }
-        });
+        }, NioIoHandler.newFactory());
     }
 
     @Bean
-    public ReactiveWebServerFactory reactiveWebServerFactory(NioEventLoopGroup eventLoopGroup) {
+    public ReactiveWebServerFactory reactiveWebServerFactory(EventLoopGroup eventLoopGroup) {
         var factory = new NettyReactiveWebServerFactory();
         factory.addServerCustomizers(builder -> builder.runOn(eventLoopGroup));
 

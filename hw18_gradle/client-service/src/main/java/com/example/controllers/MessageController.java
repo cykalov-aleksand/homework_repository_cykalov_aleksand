@@ -43,7 +43,6 @@ public class MessageController {
         saveMessage(roomId, message).subscribe(msgId -> logger.info("message send id:{}", msgId));
         var safeMessage = new Message(HtmlUtils.htmlEscape(message.messageStr()));
         template.convertAndSend(String.format("%s%s", TOPIC_TEMPLATE, roomId), safeMessage);
-        // дублируем во «всепоглощающую» комнату 1408
         template.convertAndSend(String.format("%s%s", TOPIC_TEMPLATE, SPECIAL_ROOM_ID), safeMessage);
     }
 

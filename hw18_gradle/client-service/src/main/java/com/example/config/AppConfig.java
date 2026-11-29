@@ -1,7 +1,9 @@
 package com.example.config;
 
 
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import jakarta.annotation.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -29,19 +31,19 @@ public class AppConfig {
     }
 
     @Bean(destroyMethod = "close")
-    public NioEventLoopGroup eventLoopGroup() {
-        return new NioEventLoopGroup(THREAD_POOL_SIZE, new ThreadFactory() {
+    public MultiThreadIoEventLoopGroup eventLoopGroup() {
+        return new MultiThreadIoEventLoopGroup(THREAD_POOL_SIZE, new ThreadFactory() {
             private final AtomicLong threadIdGenerator = new AtomicLong(0);
 
             @Override
             public Thread newThread(@Nullable Runnable task) {
                 return new Thread(task, "client-thread-" + threadIdGenerator.incrementAndGet());
             }
-        });
+        }, NioIoHandler.newFactory());
     }
 
     @Bean
-    public ReactorResourceFactory reactorResourceFactory(NioEventLoopGroup eventLoopGroup) {
+    public ReactorResourceFactory reactorResourceFactory(EventLoopGroup eventLoopGroup) {
         var resourceFactory = new ReactorResourceFactory();
         resourceFactory.setLoopResources(b -> eventLoopGroup);
         resourceFactory.setUseGlobalResources(false);
